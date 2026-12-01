@@ -1,0 +1,9 @@
+services:
+  projects:
+    build:
+      context: ./server-micro
+      dockerfile: Dockerfile
+    ports:
+      - "50051:50051"
+    env_file:
+      - ./server-micro/.env
