@@ -1,9 +1,34 @@
+# Local development for the Projects microservice.
+# Runs the REST server and the gRPC server from the same image, like production.
+#
+# Usage (from server-micro/):
+#   1. Create server-micro/.env with the settings listed in the README
+#      (MONGODB_URI, AZURE_SQL_*, HARDWARE_API_*, USERS_API_KEY, NOVU_*).
+#      Never commit .env; it is in .gitignore.
+#   2. docker compose up --build
+#   3. REST docs:  http://localhost:8000/docs
+#      gRPC:       localhost:50051 (TLS off; server reflection on)
+#   4. docker compose down
+
 services:
-  projects:
-    build:
-      context: .
-      dockerfile: Dockerfile
+  rest:
+    build: .
+    image: projects-service:local
+    container_name: projects-rest
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  grpc:
+    image: projects-service:local
+    container_name: projects-grpc
+    depends_on:
+      - rest
+    command: ["python", "grpc_server.py"]
+    env_file: .env
+    environment:
+      GRPC_PORT: "50051"
     ports:
       - "50051:50051"
-    env_file:
-      - ./.env
+    restart: unless-stopped
